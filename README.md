@@ -1,27 +1,98 @@
-# DemoTurnosAngular
+# Demo Turnos — Frontend (Angular 18)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.21.
+Interfaz web para la gestión de turnos. Construida con **Angular 18** y **Angular Material**. Consume la API REST del proyecto `demo-turnos-node`.
 
-## Development server
+---
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Requisitos previos
 
-## Code scaffolding
+- [Node.js](https://nodejs.org/) 20+
+- [Docker](https://www.docker.com/) _(para despliegue con contenedores)_
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+---
 
-## Build
+## Estructura del proyecto
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```
+src/app/
+├── core/
+│   ├── models/       → User, Turno (interfaces TypeScript)
+│   ├── services/     → AuthService, TurnosService, UsersService
+│   ├── guards/       → authGuard, roleGuard
+│   └── interceptors/ → authInterceptor (adjunta JWT en cada request)
+└── features/
+    ├── auth/         → Login y registro
+    ├── shell/        → Layout principal con navbar
+    ├── turnos/       → Lista de turnos + formulario
+    └── admin/        → Gestión de usuarios (solo admin)
+```
 
-## Running unit tests
+---
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Levantar con Docker
 
-## Running end-to-end tests
+> El Docker de este frontend se integra con el `docker-compose.yml` del backend.  
+> Sigue los pasos del README de `demo-turnos-node` para levantar todo junto con un solo comando.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+Para construir solo el contenedor del frontend:
 
-## Further help
+```bash
+docker build -t turnos-frontend .
+docker run -p 4200:80 turnos-frontend
+```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+---
+
+## Desarrollo local
+
+### 1. Instalar dependencias
+
+```bash
+npm install
+```
+
+### 2. Iniciar el servidor de desarrollo
+
+```bash
+npm start
+```
+
+Disponible en **http://localhost:4200**
+
+> El servidor de desarrollo tiene configurado un proxy que redirige `/api/*` a `http://localhost:3000`, por lo que el backend debe estar corriendo localmente o en Docker.
+
+### 3. Build de producción
+
+```bash
+npm run build
+```
+
+Los archivos generados quedan en `dist/demo-turnos-angular/browser/`.
+
+---
+
+## Vistas por rol
+
+| Vista              | admin | empleado | cliente |
+|--------------------|:-----:|:--------:|:-------:|
+| Login / Registro   | ✓     | ✓        | ✓      |
+| Lista de turnos    | ✓     | ✓        | ✓      |
+| Crear turno        | ✓     | —        | ✓       |
+| Cambiar estado     | ✓     | ✓        | —       |
+| Cancelar turno     | ✓     | —        | ✓       |
+| Gestión usuarios   | ✓     | —        | —       |
+
+---
+
+## Variables de entorno
+
+El archivo `src/environments/environment.ts` define la URL base de la API:
+
+```ts
+export const environment = {
+  production: false,
+  apiUrl: '/api'   // proxy en dev, nginx en prod
+};
+```
+
+En producción (Docker), nginx hace el proxy hacia el contenedor `turnos_api:3000`, por lo que no es necesario cambiar nada.
