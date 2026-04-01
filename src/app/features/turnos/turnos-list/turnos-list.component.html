@@ -1,0 +1,68 @@
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <h2 style="margin:0">Turnos</h2>
+  @if (auth.hasRole('cliente', 'admin')) {
+    <button mat-raised-button color="primary" (click)="openForm()">
+      <mat-icon>add</mat-icon> Nuevo turno
+    </button>
+  }
+</div>
+
+@if (loading) {
+  <div style="display:flex; justify-content:center; padding:40px">
+    <mat-spinner diameter="40" />
+  </div>
+} @else {
+  <mat-table [dataSource]="turnos" style="width:100%">
+
+    <ng-container matColumnDef="servicio">
+      <mat-header-cell *matHeaderCellDef>Servicio</mat-header-cell>
+      <mat-cell *matCellDef="let t">{{ t.servicio }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="cliente">
+      <mat-header-cell *matHeaderCellDef>Cliente</mat-header-cell>
+      <mat-cell *matCellDef="let t">{{ t.cliente?.nombre }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="fecha">
+      <mat-header-cell *matHeaderCellDef>Fecha</mat-header-cell>
+      <mat-cell *matCellDef="let t">{{ t.fecha | date:'dd/MM/yyyy HH:mm' }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+      <mat-cell *matCellDef="let t">
+        @if (auth.hasRole('empleado', 'admin')) {
+          <mat-select [value]="t.estado" (selectionChange)="changeEstado(t, $event.value)"
+                      style="width:120px" [disabled]="t.estado === 'cancelado'">
+            @for (op of estadoOptions; track op) {
+              <mat-option [value]="op">{{ op }}</mat-option>
+            }
+          </mat-select>
+        } @else {
+          <span [ngClass]="'status-' + t.estado">{{ t.estado }}</span>
+        }
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <mat-header-cell *matHeaderCellDef></mat-header-cell>
+      <mat-cell *matCellDef="let t">
+        @if (canCancel(t)) {
+          <button mat-icon-button color="warn" title="Cancelar turno" (click)="cancelar(t)">
+            <mat-icon>cancel</mat-icon>
+          </button>
+        }
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns" />
+    <mat-row *matRowDef="let row; columns: displayedColumns;" />
+
+    <tr class="mat-row" *matNoDataRow>
+      <td [attr.colspan]="displayedColumns.length" style="padding:24px; text-align:center; color:#888">
+        No hay turnos
+      </td>
+    </tr>
+  </mat-table>
+}

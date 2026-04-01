@@ -1,0 +1,27 @@
+<mat-toolbar color="primary">
+  <span>Demo Turnos</span>
+  <span class="spacer"></span>
+
+  <a mat-button routerLink="/turnos" routerLinkActive="active-link">
+    <mat-icon>event</mat-icon> Turnos
+  </a>
+
+  @if ((auth.currentUser$ | async)?.rol === 'admin') {
+    <a mat-button routerLink="/admin/users" routerLinkActive="active-link">
+      <mat-icon>people</mat-icon> Usuarios
+    </a>
+  }
+
+  <span style="margin-left: 16px; opacity: 0.85; font-size: 14px;">
+    {{ (auth.currentUser$ | async)?.nombre }}
+    <small style="opacity: 0.7">({{ (auth.currentUser$ | async)?.rol }})</small>
+  </span>
+
+  <button mat-icon-button (click)="auth.logout()" title="Cerrar sesión">
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>
+
+<div class="page-container">
+  <router-outlet />
+</div>

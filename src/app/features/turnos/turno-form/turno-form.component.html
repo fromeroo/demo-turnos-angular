@@ -1,0 +1,29 @@
+<h2 mat-dialog-title>Nuevo turno</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" id="turno-form" (ngSubmit)="submit()" style="display:flex; flex-direction:column; gap:12px; min-width:300px; padding-top:8px">
+    <mat-form-field appearance="outline">
+      <mat-label>Servicio</mat-label>
+      <input matInput formControlName="servicio" placeholder="Ej: Corte de cabello">
+      @if (form.controls.servicio.hasError('required')) {
+        <mat-error>El servicio es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha y hora</mat-label>
+      <input matInput type="datetime-local" formControlName="fecha">
+      @if (form.controls.fecha.hasError('required')) {
+        <mat-error>La fecha es requerida</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button mat-raised-button color="primary" form="turno-form" type="submit"
+          [disabled]="form.invalid || loading">
+    {{ loading ? 'Guardando...' : 'Reservar' }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,46 @@
+<h2>Gestión de usuarios</h2>
+
+@if (loading) {
+  <div style="display:flex; justify-content:center; padding:40px">
+    <mat-spinner diameter="40" />
+  </div>
+} @else {
+  <mat-table [dataSource]="users" style="width:100%">
+
+    <ng-container matColumnDef="id">
+      <mat-header-cell *matHeaderCellDef>#</mat-header-cell>
+      <mat-cell *matCellDef="let u">{{ u.id }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="nombre">
+      <mat-header-cell *matHeaderCellDef>Nombre</mat-header-cell>
+      <mat-cell *matCellDef="let u">{{ u.nombre }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="email">
+      <mat-header-cell *matHeaderCellDef>Email</mat-header-cell>
+      <mat-cell *matCellDef="let u">{{ u.email }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="rol">
+      <mat-header-cell *matHeaderCellDef>Rol</mat-header-cell>
+      <mat-cell *matCellDef="let u">
+        <mat-select [value]="u.rol" (selectionChange)="changeRol(u, $event.value)"
+                    style="width:110px"
+                    [disabled]="u.id === auth.currentUser?.id">
+          @for (r of roleOptions; track r) {
+            <mat-option [value]="r">{{ r }}</mat-option>
+          }
+        </mat-select>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="createdAt">
+      <mat-header-cell *matHeaderCellDef>Creado</mat-header-cell>
+      <mat-cell *matCellDef="let u">{{ u.createdAt | date:'dd/MM/yyyy' }}</mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns" />
+    <mat-row *matRowDef="let row; columns: displayedColumns;" />
+  </mat-table>
+}
